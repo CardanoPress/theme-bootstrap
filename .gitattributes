@@ -10,3 +10,4 @@
 composer.* export-ignore
 phpcs.xml export-ignore
 update-data.json export-ignore
+update-data-php82.json export-ignore
