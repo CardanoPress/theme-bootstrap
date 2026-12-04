@@ -29,7 +29,7 @@
     "php": "^7.4|^8.0",
     "ext-gd": "*",
     "chillerlan/php-qrcode": "^5.0",
-    "kermage/external-update-manager": "^3.0"
+    "kermage/external-update-manager": "^3.1"
   },
   "require-dev": {
     "dealerdirect/phpcodesniffer-composer-installer": "^1.2",

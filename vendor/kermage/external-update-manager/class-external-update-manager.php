@@ -9,7 +9,7 @@
  * @package External Update Manager
  * @link    https://github.com/kermage/External-Update-Manager
  * @author  Gene Alyson Fortunado Torcende
- * @version 3.0.0
+ * @version 3.1.0
  * @license GPL-3.0
  */
 
@@ -63,9 +63,9 @@ if ( ! class_exists( 'EUM_Handler' ) ) {
 
 }
 
-if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
+if ( ! class_exists( 'External_Update_Manager_3_1_0' ) ) {
 
-	EUM_Handler::add_version( '3.0.0' );
+	EUM_Handler::add_version( '3.1.0' );
 
 	/**
 	 * @package External Update Manager
@@ -90,10 +90,17 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 	 *     sections: string,
 	 *     banners: string,
 	 *     icons: string,
+	 *     requires?: string,
+	 *     requires_php?: string,
 	 * }&\stdClass
 	 */
 	// phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
-	class External_Update_Manager_3_0_0 {
+	class External_Update_Manager_3_1_0 {
+
+		private const NO_REQUIREMENTS = array(
+			'requires'     => null,
+			'requires_php' => null,
+		);
 
 		private string $update_url;
 		/** @var array<string, string> */
@@ -106,6 +113,8 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 		private string $item_version = '';
 		/** @var RemoteData|null */
 		private ?object $update_data = null;
+		/** @var array{requires: mixed, requires_php: mixed} */
+		private array $requirements = self::NO_REQUIREMENTS;
 
 		/** @param array<string, string> $custom_arg */
 		public function __construct( string $full_path, string $update_url, array $custom_arg ) {
@@ -125,6 +134,8 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 				add_action( 'in_plugin_update_message-' . $this->item_key, array( $this, 'plugin_update_message' ) );
 			}
 
+			add_filter( 'upgrader_pre_download', array( $this, 'refuse_incompatible_download' ), 10, 4 );
+			add_filter( 'auto_update_' . $this->item_type, array( $this, 'skip_incompatible_auto_update' ), 10, 2 );
 			add_filter( 'upgrader_source_selection', array( $this, 'fix_directory_name' ), 10, 4 );
 			add_action( 'admin_init', array( $this, 'do_notices' ) );
 			add_action( 'load-update-core.php', array( $this, 'maybe_delete_transient' ) );
@@ -177,7 +188,14 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 				unset( $transient->response[ $this->item_key ] );
 			}
 
-			if ( version_compare( $this->item_version, $remote_data->new_version, '<' ) ) {
+			if ( isset( $transient->no_update[ $this->item_key ] ) ) {
+				unset( $transient->no_update[ $this->item_key ] );
+			}
+
+			// Mirrors the WordPress.org plugin API, which reports a release needing a newer WordPress as no update.
+			$is_held_back = 'plugin' === $this->item_type && ! $this->meets_requirement( 'requires' );
+
+			if ( ! $is_held_back && version_compare( $this->item_version, $remote_data->new_version, '<' ) ) {
 				$transient->response[ $this->item_key ] = $this->format_response( $remote_data );
 
 				$transient->checked[ $this->item_key ] = $remote_data->new_version;
@@ -189,8 +207,66 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 		}
 
 		public function reset_cached_data(): void {
-			$this->update_data = null;
+			$this->update_data  = null;
+			$this->requirements = self::NO_REQUIREMENTS;
 			delete_site_transient( $this->transient );
+		}
+
+		/**
+		 * Reads the raw Feed values captured on load, since format_response() and its filter may alter the cached data.
+		 *
+		 * @param 'requires'|'requires_php' $key
+		 */
+		private function meets_requirement( string $key ): bool {
+			$value = $this->requirements[ $key ];
+
+			if ( is_int( $value ) || is_float( $value ) ) {
+				$value = (string) $value;
+			}
+
+			// WordPress.org sends false when a release declares no requirement.
+			if ( null === $value || false === $value ) {
+				return true;
+			}
+
+			if ( ! is_string( $value ) ) {
+				return false;
+			}
+
+			$value = trim( $value );
+
+			if ( '' === $value ) {
+				return true;
+			}
+
+			if ( ! preg_match( '/^\d+(\.\d+)*$/', $value ) ) {
+				return false;
+			}
+
+			return 'requires' === $key ? is_wp_version_compatible( $value ) : is_php_version_compatible( $value );
+		}
+
+		/** @return string Empty when the release meets every requirement. */
+		private function get_incompatible_message(): string {
+			$meets_wp  = $this->meets_requirement( 'requires' );
+			$meets_php = $this->meets_requirement( 'requires_php' );
+
+			if ( $meets_wp && $meets_php ) {
+				return '';
+			}
+
+			if ( ! $meets_wp && ! $meets_php ) {
+				/* translators: %s: plugin or theme name */
+				$message = __( 'There is a new version of %s available, but it does not work with your versions of WordPress and PHP.' );
+			} elseif ( ! $meets_wp ) {
+				/* translators: %s: plugin or theme name */
+				$message = __( 'There is a new version of %s available, but it does not work with your version of WordPress.' );
+			} else {
+				/* translators: %s: plugin or theme name */
+				$message = __( 'There is a new version of %s available, but it does not work with your version of PHP.' );
+			}
+
+			return sprintf( $message, $this->item_name );
 		}
 
 		/**
@@ -246,10 +322,18 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 				return $this->update_data;
 			}
 
-			$data = get_site_transient( $this->transient );
+			$environment = $this->get_site_environment();
+			$cached      = get_site_transient( $this->transient );
 
-			if ( ! is_object( $data ) ) {
-				$data = $this->filter( 'remote_update_data', $this->call_remote_api() );
+			if (
+				is_array( $cached ) &&
+				isset( $cached['environment'], $cached['data'] ) &&
+				$cached['environment'] === $environment &&
+				is_array( $cached['data'] )
+			) {
+				$data = (object) $cached['data'];
+			} else {
+				$data = $this->filter( 'remote_update_data', $this->call_remote_api( $environment ) );
 
 				if ( empty( $data ) ) {
 					return null;
@@ -259,23 +343,99 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 
 				$expiration = (int) $this->filter( 'remote_data_expiration', HOUR_IN_SECONDS );
 
-				set_site_transient( $this->transient, $data, $expiration );
+				// The Feed's answer depends on the reported environment, so a cache fetched under another one is stale.
+				set_site_transient(
+					$this->transient,
+					array(
+						'environment' => $environment,
+						'data'        => (array) $data,
+					),
+					$expiration
+				);
 			}
 
 			/** @var RemoteData $data */
-			$this->update_data = $data;
+			$this->update_data  = $data;
+			$this->requirements = array(
+				'requires'     => $data->requires ?? null,
+				'requires_php' => $data->requires_php ?? null,
+			);
 
 			return $data;
 		}
 
-		/** @return null|array<string, string> */
-		private function call_remote_api(): ?array {
+		/** @return array{php: string, wp: string} */
+		private function get_site_environment(): array {
+			return array(
+				'php' => PHP_VERSION,
+				'wp'  => $this->get_wp_version(),
+			);
+		}
+
+		/** Unmodified, as core's own update checks read it; plugins may overwrite the global. */
+		private function get_wp_version(): string {
+			if ( function_exists( 'wp_get_wp_version' ) ) {
+				return wp_get_wp_version();
+			}
+
+			$file = ABSPATH . WPINC . '/version.php';
+
+			if ( ! file_exists( $file ) ) {
+				return get_bloginfo( 'version' );
+			}
+
+			require $file;
+
+			/** @var string $wp_version */
+			return $wp_version;
+		}
+
+		/**
+		 * Replaces only the Site environment arguments, leaving every other query pair exactly as given.
+		 *
+		 * @param array{php: string, wp: string} $environment
+		 */
+		private function add_site_environment( string $url, array $environment ): string {
+			$fragment = '';
+			$position = strpos( $url, '#' );
+
+			if ( false !== $position ) {
+				$fragment = substr( $url, $position );
+				$url      = substr( $url, 0, $position );
+			}
+
+			$parts = explode( '?', $url, 2 );
+			$pairs = array();
+
+			if ( isset( $parts[1] ) ) {
+				foreach ( explode( '&', $parts[1] ) as $pair ) {
+					$key = urldecode( explode( '=', $pair, 2 )[0] );
+
+					if ( '' !== $pair && ! isset( $environment[ $key ] ) ) {
+						$pairs[] = $pair;
+					}
+				}
+			}
+
+			foreach ( $environment as $key => $value ) {
+				$pairs[] = $key . '=' . rawurlencode( $value );
+			}
+
+			return $parts[0] . '?' . implode( '&', $pairs ) . $fragment;
+		}
+
+		/**
+		 * @param array{php: string, wp: string} $environment
+		 * @return null|array<string, string>
+		 */
+		private function call_remote_api( array $environment ): ?array {
 			$defaults = array(
 				'method'  => 'GET',
 				'timeout' => 10,
 			);
 			$options  = array_merge( $defaults, $this->custom_arg );
-			$response = wp_remote_request( (string) $this->filter( 'api_update_url', $this->update_url ), (array) $this->filter( 'api_request_options', $options ) );
+			$url      = $this->add_site_environment( $this->update_url, $environment );
+			$response = wp_remote_request( (string) $this->filter( 'api_update_url', $url ), (array) $this->filter( 'api_request_options', $options ) );
 
 			if ( is_wp_error( $response ) ) {
 				return null;
@@ -340,6 +500,51 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 			}
 		}
 
+
+		/**
+		 * Core skips requirement checks on single-item upgrades, and on bulk ones before WordPress 6.4 (plugins) and 6.5 (themes).
+		 *
+		 * @param bool|string|WP_Error $reply
+		 * @param string|null $package
+		 * @param array<string, mixed> $hook_extra
+		 * @return bool|string|WP_Error
+		 * */
+		public function refuse_incompatible_download( $reply, $package, WP_Upgrader $upgrader, array $hook_extra = array() ) {
+			if ( ! isset( $hook_extra[ $this->item_type ] ) || $hook_extra[ $this->item_type ] !== $this->item_key ) {
+				return $reply;
+			}
+
+			if ( ! is_object( $this->get_remote_data() ) ) {
+				return $reply;
+			}
+
+			$message = $this->get_incompatible_message();
+
+			if ( '' === $message ) {
+				return $reply;
+			}
+
+			return new WP_Error( 'incompatible_release', $message );
+		}
+
+		/**
+		 * Only overrides a true; the list tables pass null to ask whether anything forces the setting.
+		 *
+		 * @param bool|null $update
+		 * @param object $item
+		 * @return bool|null
+		 * */
+		public function skip_incompatible_auto_update( $update, $item ) {
+			if ( true !== $update || ! isset( $item->{$this->item_type} ) || $item->{$this->item_type} !== $this->item_key ) {
+				return $update;
+			}
+
+			if ( ! is_object( $this->get_remote_data() ) || '' === $this->get_incompatible_message() ) {
+				return $update;
+			}
+
+			return false;
+		}
 
 		/**
 		 * @param array<string, string> $hook_extra
@@ -425,15 +630,6 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 				'notice_details_url',
 				add_query_arg( $details_args, $details_url )
 			);
-			$update_args = array(
-				'action'         => 'upgrade-' . $this->item_type,
-				$this->item_type => rawurlencode( $this->item_key ),
-				'_wpnonce'       => wp_create_nonce( 'upgrade-' . $this->item_type . '_' . $this->item_key ),
-			);
-			$update_url  = (string) $this->filter(
-				'notice_update_url',
-				add_query_arg( $update_args, self_admin_url( 'update.php' ) )
-			);
 
 			$details_link = (string) $this->filter(
 				'notice_details_link',
@@ -447,20 +643,12 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 				)
 			);
 
-			$update_link = (string) $this->filter(
-				'notice_update_link',
-				sprintf(
-					'<a href="%s" class="update-link" aria-label="%s">%s</a>',
-					esc_url( $update_url ),
-					/* translators: 1: plugin name, 2: version number */
-					sprintf( __( 'Update %1$s to version %2$s' ), $this->item_name, $remote_data->new_version ),
-					__( 'update now' )
-				)
-			);
+			$incompatible = $this->get_incompatible_message();
 
-			$message = (string) $this->filter(
-				'notice_message',
-				sprintf(
+			if ( '' !== $incompatible ) {
+				$message = $incompatible . ' ' . $details_link . '.';
+			} else {
+				$message = sprintf(
 					/* translators: 1: plugin name, 2: action link/s */
 					__( 'There is a new version of %1$s available. %2$s.' ),
 					$this->item_name,
@@ -470,12 +658,37 @@ if ( ! class_exists( 'External_Update_Manager_3_0_0' ) ) {
 							/* translators: 1: view details, 2: update now */
 							__( '%1$s or %2$s' ),
 							$details_link,
-							$update_link
+							$this->get_update_link( $remote_data->new_version )
 						)
-				)
-			);
+				);
+			}
+
+			$message = (string) $this->filter( 'notice_message', $message );
 
 			echo '<div class="notice notice-info is-dismissible eum-notice" data-eum="' . esc_attr( $this->transient ) . '"><p><strong>' . wp_kses_post( $message ) . '</strong></p></div>';
+		}
+
+		private function get_update_link( string $new_version ): string {
+			$update_args = array(
+				'action'         => 'upgrade-' . $this->item_type,
+				$this->item_type => rawurlencode( $this->item_key ),
+				'_wpnonce'       => wp_create_nonce( 'upgrade-' . $this->item_type . '_' . $this->item_key ),
+			);
+			$update_url  = (string) $this->filter(
+				'notice_update_url',
+				add_query_arg( $update_args, self_admin_url( 'update.php' ) )
+			);
+
+			return (string) $this->filter(
+				'notice_update_link',
+				sprintf(
+					'<a href="%s" class="update-link" aria-label="%s">%s</a>',
+					esc_url( $update_url ),
+					/* translators: 1: plugin name, 2: version number */
+					sprintf( __( 'Update %1$s to version %2$s' ), $this->item_name, $new_version ),
+					__( 'update now' )
+				)
+			);
 		}
 
 		/** @param array<string, string> $plugin_data */
