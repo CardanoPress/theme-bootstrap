@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "09a30e6acd8390851e9e51e4ac07fddc",
+    "content-hash": "5d6f380a59bb9550e94880ecc0c6e9ee",
     "packages": [
         {
             "name": "chillerlan/php-qrcode",
@@ -168,16 +168,16 @@
         },
         {
             "name": "kermage/external-update-manager",
-            "version": "v3.0.0",
+            "version": "v3.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kermage/External-Update-Manager.git",
-                "reference": "bc1b8e36a1b8ed55d50565f0d6ddbc23d946fe6f"
+                "reference": "03850c4729a796e49ef6b02e78df0182079a3d12"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kermage/External-Update-Manager/zipball/bc1b8e36a1b8ed55d50565f0d6ddbc23d946fe6f",
-                "reference": "bc1b8e36a1b8ed55d50565f0d6ddbc23d946fe6f",
+                "url": "https://api.github.com/repos/kermage/External-Update-Manager/zipball/03850c4729a796e49ef6b02e78df0182079a3d12",
+                "reference": "03850c4729a796e49ef6b02e78df0182079a3d12",
                 "shasum": ""
             },
             "require": {
@@ -210,9 +210,9 @@
             ],
             "support": {
                 "issues": "https://github.com/kermage/External-Update-Manager/issues",
-                "source": "https://github.com/kermage/External-Update-Manager/tree/v3.0.0"
+                "source": "https://github.com/kermage/External-Update-Manager/tree/v3.1.0"
             },
-            "time": "2025-04-10T13:38:03+00:00"
+            "time": "2026-12-04T04:21:54+00:00"
         }
     ],
     "packages-dev": [
@@ -856,5 +856,5 @@
         "ext-gd": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }

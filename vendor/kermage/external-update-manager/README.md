@@ -17,6 +17,9 @@ require_once 'class-external-update-manager.php';
 EUM_Handler::run( __FILE__, '<UPDATE URL>' );
 ```
 
+## Feed
+The `update URL` serves a JSON document describing the release to offer. See [docs/feed.md](docs/feed.md) for what it receives and returns.
+
 ## Working Examples
 
 * [ThemePlate](https://github.com/kermage/ThemePlate)

@@ -61,7 +61,18 @@ require_once 'setup/actions-filters.php';
  * ==================================================
  */
 
-EUM_Handler::run( __FILE__, 'https://raw.githubusercontent.com/CardanoPress/theme-bootstrap/main/update-data.json' );
+// Releases that need PHP 8.2 are offered only through their own feed, so sites on older PHP stay on this line.
+EUM_Handler::run(
+	__FILE__,
+	sprintf(
+		'https://raw.githubusercontent.com/CardanoPress/theme-bootstrap/main/%s.json',
+		PHP_VERSION_ID >= 80200 ? 'update-data-php82' : 'update-data'
+	)
+);
+
+if ( PHP_VERSION_ID < 80200 ) {
+	require_once 'includes/php-upgrade-notice.php';
+}
 
 add_filter( 'get_the_archive_title', function ( $title ) {
 	if ( is_post_type_archive( 'proposal' ) ) {
