@@ -31,6 +31,8 @@ if (! $source && ! $label) {
 					src="<?php echo esc_attr($source); ?>"
 					alt="<?php echo esc_attr($label); ?>"
 					class="w-100"
+					loading="lazy"
+					decoding="async"
 				>
 			</div>
         <?php else : ?>
