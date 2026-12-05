@@ -12,8 +12,8 @@ if ( ! function_exists( 'cardanopress_bootstrap_navigations' ) ) {
 		require_once CARDANOPRESS_BOOTSTRAP_THEME_PATH . 'includes/class-clean-navbar.php';
 
 		register_nav_menus( array(
-			'primary' => __( 'Primary Menu', 'cardanopress-bootstrap' ),
-			'footer'  => __( 'Footer Menu', 'cardanopress-bootstrap' ),
+			'primary'      => __( 'Primary Menu', 'cardanopress-bootstrap' ),
+			'footer'       => __( 'Footer Menu', 'cardanopress-bootstrap' ),
 			// Additional menu items to be inserted before "Disconnect"
 			'cardanopress' => __( 'CardanoPress Dropdown', 'cardanopress-bootstrap' ),
 		) );

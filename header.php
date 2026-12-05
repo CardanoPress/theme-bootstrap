@@ -27,16 +27,16 @@
 		<header class="site-header navbar navbar-expand-xl navbar-light">
 			<nav class="container flex-wrap flex-xl-nowrap">
 				<?php
-					if ( has_custom_logo() ) {
-						the_custom_logo();
-					} else {
-						cardanopress_bootstrap_logo( 'navbar-brand fs-1 fw-bold' );
-					}
+				if ( has_custom_logo() ) {
+					the_custom_logo();
+				} else {
+					cardanopress_bootstrap_logo( 'navbar-brand fs-1 fw-bold' );
+				}
 				?>
 
 				<div class="d-xl-none">
-					<?php echo do_shortcode('[cardanopress_template name="part/modal-trigger" if="!isConnected"]'); ?>
-					<?php echo do_shortcode('[cardanopress_template name="menu-dropdown" if="isConnected"]'); ?>
+					<?php echo do_shortcode( '[cardanopress_template name="part/modal-trigger" if="!isConnected"]' ); ?>
+					<?php echo do_shortcode( '[cardanopress_template name="menu-dropdown" if="isConnected"]' ); ?>
 				</div>
 
 				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,8 @@
 					<?php cardanopress_bootstrap_primary_menu( 'navbar-nav' ); ?>
 
 					<div class="d-none d-xl-block ms-xl-5">
-						<?php echo do_shortcode('[cardanopress_template name="part/modal-trigger" if="!isConnected"]'); ?>
-						<?php echo do_shortcode('[cardanopress_template name="menu-dropdown" if="isConnected"]'); ?>
+						<?php echo do_shortcode( '[cardanopress_template name="part/modal-trigger" if="!isConnected"]' ); ?>
+						<?php echo do_shortcode( '[cardanopress_template name="menu-dropdown" if="isConnected"]' ); ?>
 					</div>
 				</div>
 			</nav>

@@ -14,9 +14,9 @@ $conclude = 0;
 $pool     = array();
 
 if ( function_exists( 'cpISPO' ) ) {
-	$commence = cpISPO()->option('rewards_commence');
-	$conclude = cpISPO()->option('rewards_conclude');
-	$pool = cpISPO()->delegationPool();
+	$commence = cpISPO()->option( 'rewards_commence' );
+	$conclude = cpISPO()->option( 'rewards_conclude' );
+	$pool     = cpISPO()->delegationPool();
 }
 
 $pool_name = (string) ( $pool['name'] ?? '' );
