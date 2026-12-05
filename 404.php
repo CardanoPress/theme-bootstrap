@@ -13,7 +13,7 @@ get_header();
 
 <div class="container">
 	<div class="content-sidebar row">
-		<main class="<?php echo cardanopress_bootstrap_class( 'content' ); ?>">
+		<main class="<?php echo esc_attr( cardanopress_bootstrap_class( 'content' ) ); ?>">
 			<?php dynamic_sidebar( 'error404' ); ?>
 		</main><!-- .content -->
 

@@ -83,7 +83,7 @@ add_filter( 'get_the_archive_title', function ( $title ) {
 } );
 
 if ( ! function_exists( 'cardanopress_bootstrap_logo' ) ) :
-	function cardanopress_bootstrap_logo( string $class ): void {
+	function cardanopress_bootstrap_logo( string $class ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.classFound -- Pluggable function; renaming would break named-argument callers.
 		echo wp_kses_post( sprintf(
 			'<a href="%1$s" class="%2$s" rel="home"%3$s>%4$s</a>',
 			esc_url( home_url( '/' ) ),
@@ -142,28 +142,28 @@ endif;
 
 if ( ! function_exists( 'cardanopress_bootstrap_payment_address' ) ) :
 	function cardanopress_bootstrap_payment_address(): string {
-		$defaultImage = includes_url( '/images/media/default.png' );
+		$default_image = includes_url( '/images/media/default.png' );
 
 		if ( ! function_exists( 'cardanoPress' ) ) {
-			return $defaultImage;
+			return $default_image;
 		}
 
-		$paymentAddress = cardanoPress()->paymentAddress();
+		$payment_address = cardanoPress()->paymentAddress();
 
-		if ( ! $paymentAddress ) {
-			return $defaultImage;
+		if ( ! $payment_address ) {
+			return $default_image;
 		}
 
 		try {
-			$qrCode = ( new QRCode() )->render( $paymentAddress );
+			$qr_code = ( new QRCode() )->render( $payment_address );
 		} catch ( Exception $exception ) {
 			cardanoPress()->logger( 'theme' )->info( $exception->getMessage() );
 		}
 
-		return $qrCode ?? $defaultImage;
+		return $qr_code ?? $default_image;
 	}
 endif;
 
 if ( ! class_exists( 'PBWebDev\CardanoPress\ISPO\Actions' ) ) {
-	require_once 'includes/class-ispo-compats.php';
+	require_once 'includes/class-actions.php';
 }

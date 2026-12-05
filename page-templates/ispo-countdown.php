@@ -26,10 +26,10 @@ get_header();
 ?>
 
 <div class="container">
-	<main class="<?php echo cardanopress_bootstrap_class( 'content-full' ); ?>">
+	<main class="<?php echo esc_attr( cardanopress_bootstrap_class( 'content-full' ) ); ?>">
 
 		<script>
-			var countDownDate = new Date( 1000 * <?php echo Actions::toUnixTimestamp( $conclude ); ?> ).getTime();
+			var countDownDate = new Date( 1000 * <?php echo (int) Actions::toUnixTimestamp( $conclude ); ?> ).getTime();
 
 			var x = setInterval( function() {
 				var now = new Date().getTime();
@@ -55,7 +55,7 @@ get_header();
 
 			<div class="text-center">
 				<h1><?php echo esc_html( $pool_name ); ?> Initial Stake Pool Offering (ISPO)</h1>
-				<p>Starts: <?php echo Actions::toUTC( $commence ); ?> UTC | Ends: <?php echo Actions::toUTC( $conclude ); ?> UTC</p>
+				<p>Starts: <?php echo esc_html( Actions::toUTC( $commence ) ); ?> UTC | Ends: <?php echo esc_html( Actions::toUTC( $conclude ) ); ?> UTC</p>
 
 				<div id="ispo-countdown" class="fw-bold fs-1"></div>
 			</div>

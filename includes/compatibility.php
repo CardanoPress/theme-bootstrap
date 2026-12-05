@@ -49,13 +49,13 @@ function cardanopress_bootstrap_switch_theme() {
 add_action( 'after_switch_theme', 'cardanopress_bootstrap_switch_theme' );
 
 function cardanopress_bootstrap_customize() {
-	wp_die( cardanopress_bootstrap_upgrade_message(), '', array( 'back_link' => true ) );
+	wp_die( cardanopress_bootstrap_upgrade_message(), '', array( 'back_link' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Theme-built message whose markup must render.
 }
 add_action( 'load-customize.php', 'cardanopress_bootstrap_customize' );
 
 function cardanopress_bootstrap_preview() {
-	if ( isset( $_GET['preview'] ) ) {
-		wp_die( cardanopress_bootstrap_upgrade_message() );
+	if ( isset( $_GET['preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only detects a theme preview; no input is processed.
+		wp_die( cardanopress_bootstrap_upgrade_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Theme-built message whose markup must render.
 	}
 }
 add_action( 'template_redirect', 'cardanopress_bootstrap_preview' );

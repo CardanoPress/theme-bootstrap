@@ -38,7 +38,7 @@ if ( ! class_exists( 'Clean_Navbar' ) ) {
 			}
 		}
 	} else {
-		class Clean_Navbar extends Walker_Nav_Menu {}
+		class Clean_Navbar extends Walker_Nav_Menu {} // phpcs:ignore Generic.Classes.DuplicateClassName.Found, Generic.Files.OneObjectStructurePerFile.MultipleFound -- Fallback when ThemePlate\NavWalker is unavailable; only one definition is ever declared.
 
 		add_filter( 'nav_menu_submenu_css_class', function ( $classes, $args ) {
 			if ( ! $args->walker instanceof Clean_Navbar ) {
