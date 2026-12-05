@@ -6,11 +6,14 @@
 	<!-- A comma separated list of file extensions to check. -->
 	<arg name="extensions" value="php" />
 
+	<!-- Check the theme directory when no path is given. -->
+	<file>.</file>
+
 	<!-- Exclude the Composer Vendor directory. -->
 	<exclude-pattern>/vendor/</exclude-pattern>
 
-	<!-- Exclude the CardanoPress overrides directory. -->
-	<exclude-pattern>/cardanopress/</exclude-pattern>
+	<!-- Exclude the theme's own CardanoPress overrides directory. -->
+	<exclude-pattern type="relative">^cardanopress/*</exclude-pattern>
 
 	<!-- Include the WordPress ruleset. -->
 	<rule ref="WordPress-Extra"/>
