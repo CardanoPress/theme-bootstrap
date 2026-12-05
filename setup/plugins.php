@@ -20,12 +20,12 @@ if ( ! function_exists( 'cardanopress_bootstrap_plugins' ) ) {
 				'force_activation' => true,
 			),
 			array(
-				'name'   => 'CardanoPress - Governance',
-				'slug'   => 'cardanopress-governance',
+				'name' => 'CardanoPress - Governance',
+				'slug' => 'cardanopress-governance',
 			),
 			array(
-				'name'   => 'CardanoPress - ISPO',
-				'slug'   => 'cardanopress-ispo',
+				'name' => 'CardanoPress - ISPO',
+				'slug' => 'cardanopress-ispo',
 			),
 		);
 
