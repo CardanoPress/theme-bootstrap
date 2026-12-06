@@ -9,16 +9,41 @@
 
 use PBWebDev\CardanoPress\ISPO\Actions;
 
-$commence = 0;
-$conclude = 0;
-$pool     = array();
+if ( ! function_exists( 'cpISPO' ) ) {
+	get_header();
 
-if ( function_exists( 'cpISPO' ) ) {
-	$commence = cpISPO()->option( 'rewards_commence' );
-	$conclude = cpISPO()->option( 'rewards_conclude' );
-	$pool     = cpISPO()->delegationPool();
+	?>
+
+<div class="container">
+	<main class="<?php echo esc_attr( cardanopress_bootstrap_class( 'content-full' ) ); ?>">
+
+		<?php while ( have_posts() ) : ?>
+			<?php the_post(); ?>
+
+			<div class="text-center">
+				<h1>Initial Stake Pool Offering (ISPO)</h1>
+
+				<div class="alert alert-warning" role="alert">
+					<?php esc_html_e( 'This page needs the CardanoPress - ISPO plugin to be installed and active.', 'cardanopress-bootstrap' ); ?>
+				</div>
+			</div>
+
+			<?php the_content(); ?>
+		<?php endwhile; ?>
+
+	</main><!-- .content -->
+</div>
+
+	<?php
+
+	get_footer();
+
+	return;
 }
 
+$commence  = cpISPO()->option( 'rewards_commence' );
+$conclude  = cpISPO()->option( 'rewards_conclude' );
+$pool      = cpISPO()->delegationPool();
 $pool_name = (string) ( $pool['name'] ?? '' );
 
 get_header();
