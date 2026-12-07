@@ -3,6 +3,7 @@
 *.{cmd,[cC][mM][dD]} text eol=crlf
 *.{bat,[bB][aA][tT]} text eol=crlf
 
+.aagh export-ignore
 .editorconfig export-ignore
 /.github export-ignore
 .gitattributes export-ignore
