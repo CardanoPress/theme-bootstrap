@@ -18,6 +18,21 @@ The last command puts the committed `vendor/` back. `composer run fix` applies t
 
 The lock needs the `gd` and `mbstring` PHP extensions.
 
+`.aagh/pre-commit` runs PHP_CodeSniffer on the staged PHP files outside `vendor/` and names the files `composer run fix` should be run on.
+
+### Index guards
+
+Every shipped folder, `vendor/` included, carries an `index.php` guard so a web server never lists its contents. Add any missing guards with:
+
+```sh
+composer install
+composer run index.php
+git ls-tree -d -r --name-only "$(git write-tree)" vendor | sed 's|$|/index.php|' | xargs git add --
+git checkout -- vendor && git clean -fd vendor
+```
+
+Run it after adding a folder, and after any update that changes a package in `vendor/`, once the updated `vendor/` is staged. Composer replaces a package's whole folder when it reinstalls it, which drops the guards inside. The `git ls-tree` line stages the guards only in the `vendor/` folders the index already holds. The last command then removes the guards added to the development tools.
+
 ### Continuous integration
 
 The `Checks` workflow (`.github/workflows/checks.yml`) runs on every pull request to `main`, on every push to `main`, and on demand. It has one job per PHP version, 7.4 and 8.6. Each job runs `composer install` from the lock, then `composer run lint`. The install adds the development tools over `vendor/` on the runner only; the workflow never commits or pushes anything.

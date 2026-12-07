@@ -26,18 +26,20 @@
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {
-    "php": "^7.4|^8.0",
+    "php": "^7.4|^8.2",
     "ext-gd": "*",
     "chillerlan/php-qrcode": "^5.0",
     "kermage/external-update-manager": "^3.1"
   },
   "require-dev": {
     "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
-    "wp-coding-standards/wpcs": "^3.3",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
     "squizlabs/php_codesniffer": "^3.5",
-    "phpcompatibility/phpcompatibility-wp": "^2.1"
+    "themeplate/cli": "^1.6",
+    "wp-coding-standards/wpcs": "^3.3"
   },
   "scripts": {
+    "index.php": "themeplate index.php",
     "lint": "phpcs --colors -p -s -v",
     "fix": "phpcbf -p -v"
   }
