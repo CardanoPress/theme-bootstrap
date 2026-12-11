@@ -50,6 +50,11 @@ if ( file_exists( $_tests_dir . '/includes/functions.php' ) ) {
 						'commence' => '700',
 						'conclude' => '700',
 					) + $row,
+					array(
+						'pool_id'  => 'pool1inverted',
+						'commence' => '710',
+						'conclude' => '700',
+					) + $row,
 				),
 			);
 		}
