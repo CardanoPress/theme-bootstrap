@@ -37,8 +37,10 @@
     "kermage/external-update-manager": "^3.1"
   },
   "require-dev": {
+    "php-stubs/wp-cli-stubs": "^3.0",
     "themeplate/tester": "^2.7",
-    "wpackagist-plugin/cardanopress": ">=1.36.5"
+    "wpackagist-plugin/cardanopress": ">=1.36.5",
+    "wpackagist-plugin/cardanopress-ispo": ">=1.11.4"
   },
   "scripts": {
     "index.php": "themeplate index.php",
@@ -55,7 +57,8 @@
       "type": "composer",
       "url": "https://wpackagist.org",
       "only": [
-        "wpackagist-plugin/cardanopress"
+        "wpackagist-plugin/cardanopress",
+        "wpackagist-plugin/cardanopress-ispo"
       ]
     }
   ],
@@ -63,6 +66,9 @@
     "installer-paths": {
       ".cache/cardanopress/": [
         "wpackagist-plugin/cardanopress"
+      ],
+      ".cache/cardanopress-ispo/": [
+        "wpackagist-plugin/cardanopress-ispo"
       ],
       "vendor/kermage/external-update-manager/": [
         "kermage/external-update-manager"

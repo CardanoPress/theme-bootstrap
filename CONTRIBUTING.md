@@ -4,7 +4,7 @@
 
 Lint, static analysis and tests must give the same result on every machine, so the development tools, the CardanoPress core copy and the WordPress copy they run against are pinned:
 
-- `composer.lock` locks the development tools (PHPUnit, PHPStan, PHP_CodeSniffer, the WordPress stubs and their extensions) and the CardanoPress core release that Composer installs into `.cache/cardanopress/` for PHPStan to scan. It also locks the packages the theme ships in `vendor/`.
+- `composer.lock` locks the development tools (PHPUnit, PHPStan, PHP_CodeSniffer, the WordPress stubs and their extensions) and the CardanoPress core and ISPO releases that Composer installs into `.cache/cardanopress/` and `.cache/cardanopress-ispo/` for PHPStan to scan. It also locks the packages the theme ships in `vendor/`.
 - `composer run setup` installs a fixed WordPress release and its test library into `.cache/`, which `phpstan.neon` scans and the tests load. The release matches the minor version of the locked `php-stubs/wordpress-stubs`.
 
 The repository commits a production-only `vendor/`, because the theme ships with it. The development tools are development dependencies, so installing them changes tracked files under `vendor/`. Never commit those changes. Put the committed `vendor/` back once you are done:
@@ -28,7 +28,7 @@ composer run setup -- --db-host=<host> --db-name=<name> --db-user=<user> --db-pa
 
 Arguments after `--` go to `themeplate setup`. It creates the database unless it exists; pass `--db-creation=false` to skip that, for a database that already exists or when only lint and analyse will run, which do not need a database.
 
-Setup keeps an existing `.cache/` as it is, even when it holds another WordPress version or other database settings. Delete `.cache/` before running setup on a machine that ran it before, or after the pin changes, and run `composer install` again so Composer puts the CardanoPress core copy back into `.cache/cardanopress/`.
+Setup keeps an existing `.cache/` as it is, even when it holds another WordPress version or other database settings. Delete `.cache/` before running setup on a machine that ran it before, or after the pin changes, and run `composer install` again so Composer puts the CardanoPress core and ISPO copies back into `.cache/`.
 
 ### Lint, analyse and test
 
@@ -40,11 +40,9 @@ composer run test
 
 `composer run fix` applies the fixes that PHP_CodeSniffer can make on its own. Use `composer install`, never `composer update`, for day-to-day work, so the locked tools stay in place.
 
-PHPStan reads `phpstan.neon`. Findings that predate the analysis are listed in `phpstan-baseline.neon`; fix new code rather than adding to it. After fixing a listed finding, regenerate the baseline:
+PHPStan reads `phpstan.neon`, which has no baseline: fix a finding in the code. When a finding comes from something PHPStan cannot see, handle it there instead, with a comment that gives the reason. `tests/phpstan-constants.php` defines the theme constants PHPStan cannot read from `functions.php`, `php-stubs/wp-cli-stubs` declares the WP-CLI classes, and `tests/phpstan-navwalker.php` declares the ThemePlate plugin's walker, which `includes/class-clean-navbar.php` extends when that plugin is active. PHPStan skips `includes/class-actions.php`, the theme's stand-in for the ISPO plugin's `Actions` class, and checks the templates against the ISPO copy instead.
 
-```sh
-vendor/bin/phpstan analyse --configuration phpstan.neon . --generate-baseline phpstan-baseline.neon
-```
+`tests/Integration/NavbarTest.php` renders the theme's menus and compares them with the markup in `tests/fixtures/navbar/`. Update a fixture only for a markup change you mean to ship.
 
 The tests drop and recreate the WordPress tables in the configured database on every run, so give them a database of their own. `tests/bootstrap.php` registers the folder that holds the checkout as a theme folder and activates the theme by the checkout's folder name. WordPress skips theme folders whose names start with a dot, so run the tests from a checkout whose folder name does not.
 

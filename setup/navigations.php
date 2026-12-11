@@ -27,7 +27,7 @@ if ( ! function_exists( 'cardanopress_bootstrap_primary_menu' ) ) {
 		wp_nav_menu( array(
 			'theme_location' => 'primary',
 			'menu_class'     => $class,
-			'walker'         => new Clean_NavBar(),
+			'walker'         => new Clean_Navbar(),
 			'depth'          => 0,
 		) );
 	}

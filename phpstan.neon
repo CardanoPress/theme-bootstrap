@@ -1,18 +1,38 @@
-includes:
-  - phpstan-baseline.neon
-
 parameters:
   level: 5
   excludePaths:
     analyseAndScan:
       - vendor
       - includes/class-tgm-plugin-activation.php
+      # A stand-in for the ISPO plugin's class; analyse against the plugin itself.
+      - includes/class-actions.php
+  bootstrapFiles:
+    - tests/phpstan-constants.php
   scanFiles:
     - functions.php
     - includes/class-tgm-plugin-activation.php
+    - %currentWorkingDirectory%/vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+    # The ThemePlate plugin's walker, the parent of Clean_Navbar when the plugin is active.
+    - tests/phpstan-navwalker.php
   scanDirectories:
     - %currentWorkingDirectory%/.cache/wordpress
     - %currentWorkingDirectory%/.cache/wordpress-tests-lib
     - %currentWorkingDirectory%/vendor/chillerlan
     - %currentWorkingDirectory%/vendor/kermage
     - %currentWorkingDirectory%/.cache/cardanopress
+    - %currentWorkingDirectory%/.cache/cardanopress-ispo
+  dynamicConstantNames:
+    - CARDANOPRESS_BOOTSTRAP_THEME_DEBUG
+  ignoreErrors:
+    # The requirement check shows a notice on sites below the theme's minimum
+    # PHP version. PHPStan analyses at that minimum, so it reads the check as
+    # always false.
+    -
+      identifier: booleanOr.leftAlwaysFalse
+      path: functions.php
+    # The ISPO plugin types delegationPool() as always holding the pool's name,
+    # but a pool without registered metadata can lack it, so the template keeps
+    # its guard. Remove this once the plugin's type allows a missing name.
+    -
+      identifier: nullCoalesce.offset
+      path: page-templates/ispo-countdown.php
