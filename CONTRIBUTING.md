@@ -2,21 +2,51 @@
 
 ## Development
 
-The theme is checked with PHP_CodeSniffer, using the WordPress and PHPCompatibilityWP rulesets in `phpcs.xml`. `composer.lock` locks the tools, so every machine runs the same versions.
+Lint, static analysis and tests must give the same result on every machine, so the development tools, the CardanoPress core copy and the WordPress copy they run against are pinned:
 
-The repository commits a production-only `vendor/`, because the theme ships with it. The lint tools are development dependencies, so installing them changes tracked files under `vendor/`. Never commit those changes.
+- `composer.lock` locks the development tools (PHPUnit, PHPStan, PHP_CodeSniffer, the WordPress stubs and their extensions) and the CardanoPress core release that Composer installs into `.cache/cardanopress/` for PHPStan to scan. It also locks the packages the theme ships in `vendor/`.
+- `composer run setup` installs a fixed WordPress release and its test library into `.cache/`, which `phpstan.neon` scans and the tests load. The release matches the minor version of the locked `php-stubs/wordpress-stubs`.
 
-### Lint
+The repository commits a production-only `vendor/`, because the theme ships with it. The development tools are development dependencies, so installing them changes tracked files under `vendor/`. Never commit those changes. Put the committed `vendor/` back once you are done:
+
+```sh
+git checkout -- vendor && git clean -fdx vendor
+```
+
+`composer.json` keeps `kermage/external-update-manager` in `vendor/kermage/` with an `installer-paths` entry. Without it, `composer/installers`, which the CardanoPress core copy brings in, would install that package into `wp-content/`, because its type is `wordpress-dropin`.
+
+The lock needs the `gd` and `mbstring` PHP extensions, and the tests also need `mysqli`.
+
+### Set up
+
+The tests need a MySQL or MariaDB server. Setup writes its settings into the test library's config:
 
 ```sh
 composer install
-composer run lint
-git checkout -- vendor && git clean -fd vendor
+composer run setup -- --db-host=<host> --db-name=<name> --db-user=<user> --db-pass=<pass>
 ```
 
-The last command puts the committed `vendor/` back. `composer run fix` applies the fixes that PHP_CodeSniffer can make on its own. Use `composer install`, never `composer update`, for day-to-day work, so the locked tools stay in place.
+Arguments after `--` go to `themeplate setup`. It creates the database unless it exists; pass `--db-creation=false` to skip that, for a database that already exists or when only lint and analyse will run, which do not need a database.
 
-The lock needs the `gd` and `mbstring` PHP extensions.
+Setup keeps an existing `.cache/` as it is, even when it holds another WordPress version or other database settings. Delete `.cache/` before running setup on a machine that ran it before, or after the pin changes, and run `composer install` again so Composer puts the CardanoPress core copy back into `.cache/cardanopress/`.
+
+### Lint, analyse and test
+
+```sh
+composer run lint
+composer run analyse
+composer run test
+```
+
+`composer run fix` applies the fixes that PHP_CodeSniffer can make on its own. Use `composer install`, never `composer update`, for day-to-day work, so the locked tools stay in place.
+
+PHPStan reads `phpstan.neon`. Findings that predate the analysis are listed in `phpstan-baseline.neon`; fix new code rather than adding to it. After fixing a listed finding, regenerate the baseline:
+
+```sh
+vendor/bin/phpstan analyse --configuration phpstan.neon . --generate-baseline phpstan-baseline.neon
+```
+
+The tests drop and recreate the WordPress tables in the configured database on every run, so give them a database of their own. `tests/bootstrap.php` registers the folder that holds the checkout as a theme folder and activates the theme by the checkout's folder name. WordPress skips theme folders whose names start with a dot, so run the tests from a checkout whose folder name does not.
 
 `.aagh/pre-commit` runs PHP_CodeSniffer on the staged PHP files outside `vendor/` and names the files `composer run fix` should be run on.
 
@@ -28,16 +58,19 @@ Every shipped folder, `vendor/` included, carries an `index.php` guard so a web 
 composer install
 composer run index.php
 git ls-tree -d -r --name-only "$(git write-tree)" vendor | sed 's|$|/index.php|' | xargs git add --
-git checkout -- vendor && git clean -fd vendor
+git checkout -- vendor && git clean -fdx vendor
 ```
 
 Run it after adding a folder, and after any update that changes a package in `vendor/`, once the updated `vendor/` is staged. Composer replaces a package's whole folder when it reinstalls it, which drops the guards inside. The `git ls-tree` line stages the guards only in the `vendor/` folders the index already holds. The last command then removes the guards added to the development tools.
 
 ### Continuous integration
 
-The `Checks` workflow (`.github/workflows/checks.yml`) runs on every pull request to `main`, on every push to `main`, and on demand. It has one job per PHP version, 7.4 and 8.6. Each job runs `composer install` from the lock, then `composer run lint`. The install adds the development tools over `vendor/` on the runner only; the workflow never commits or pushes anything.
+The `Checks` workflow (`.github/workflows/checks.yml`) runs on every pull request to `main`, on every push to `main`, and on demand. It has one job per PHP version, each with a MariaDB service container. Each job runs `composer install` from the lock and `composer run setup` against that database, then:
 
-The lint result comes from `phpcs.xml`, not from the PHP that runs it: PHPCompatibility checks the `testVersion` there (`7.4-`). The newest PHP is there to catch the tools themselves breaking on a new release.
+- `composer run lint` and `composer run analyse` on PHP 7.4 and 8.6 only. Their results come from configuration, not from the PHP that runs them: PHPStan analyses for the `config.platform.php` version in `composer.json`, and PHPCompatibility checks the `testVersion` in `phpcs.xml`. The newest PHP is there to catch the tools themselves breaking on a new release.
+- `composer run test` on PHP 7.4, 8.2, 8.3, 8.4, 8.5 and 8.6, every released minor version that `composer.json` allows.
+
+The install adds the development tools over `vendor/` on the runner only; the workflow never commits or pushes anything.
 
 The jobs set PHP up with `shivammathur/setup-php`, which uses the development `php.ini` with `memory_limit=-1` and the latest Composer 2 release. Every action is pinned to a full commit SHA, with the release in a comment.
 
@@ -49,6 +82,17 @@ gh run view <run-id> --log-failed
 ```
 
 To rerun, use Re-run jobs on the run page, or `gh run rerun <run-id> --failed`. To run the workflow on a branch without a pull request, use Run workflow on the workflow's Actions page, or `gh workflow run checks.yml --ref <branch>`.
+
+### Refresh the tools and the WordPress pin
+
+Refresh both in the same change:
+
+1. Run `composer update themeplate/tester --with-all-dependencies`. Name the package: a bare `composer update` also moves CardanoPress past the minimum release that `composer.json` declares and `composer.lock` pins, and can update the packages the theme ships. Raise that constraint and pin only in a change that needs a newer CardanoPress.
+2. Read the locked stubs version with `composer show php-stubs/wordpress-stubs`.
+3. In the `setup` script in `composer.json`, set `--wp-version` to the latest WordPress `X.Y.Z` release of the same `X.Y` minor.
+4. Delete `.cache/`, run `composer install` to restore the core copy in it, then run `composer run setup` with your database settings. Check that `.cache/wordpress/wp-includes/version.php` reports the pinned version: setup matches it as a prefix against the releases wordpress.org currently offers, so a pin such as `6.9.1` could install `6.9.12`.
+5. Run `composer run lint`, `composer run analyse` and `composer run test`.
+6. Commit `composer.json` and `composer.lock` together, and check that `git diff -- vendor` is empty after putting the committed `vendor/` back.
 
 ## Releases
 
