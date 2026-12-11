@@ -52,7 +52,9 @@ if ( ! empty( $commence ) ) {
 }
 
 if ( ! empty( $conclude ) ) {
-	$schedule[] = 'Ends: ' . Actions::toUTC( $conclude ) . ' UTC';
+	// Rewards count the conclude epoch too, so the offering ends when the next epoch starts.
+	$end_epoch  = (string) ( (int) $conclude + 1 );
+	$schedule[] = 'Ends: ' . Actions::toUTC( $end_epoch ) . ' UTC';
 }
 
 get_header();
@@ -64,7 +66,7 @@ get_header();
 
 		<?php if ( ! empty( $conclude ) ) : ?>
 		<script>
-			var countDownDate = new Date( 1000 * <?php echo (int) Actions::toUnixTimestamp( $conclude ); ?> ).getTime();
+			var countDownDate = new Date( 1000 * <?php echo (int) Actions::toUnixTimestamp( $end_epoch ); ?> ).getTime();
 
 			var x = setInterval( function() {
 				var now = new Date().getTime();
