@@ -13,7 +13,6 @@ composer.* export-ignore
 CONTRIBUTING.md export-ignore
 phpcs.xml export-ignore
 phpstan.neon export-ignore
-phpstan-baseline.neon export-ignore
 phpunit.xml export-ignore
 /tests export-ignore
 update-data.json export-ignore
