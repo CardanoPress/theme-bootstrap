@@ -63,3 +63,6 @@ php.ini
 php_errorlog
 robots.txt
 sitemap.xml
+
+# Tester cache
+.cache/

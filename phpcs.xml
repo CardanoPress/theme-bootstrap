@@ -12,6 +12,14 @@
 	<!-- Exclude the Composer Vendor directory. -->
 	<exclude-pattern>/vendor/</exclude-pattern>
 
+	<!-- Exclude the Tester Cache directory. -->
+	<exclude-pattern>/.cache/</exclude-pattern>
+
+	<!-- PHPUnit finds tests by their PSR-4 class file names. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/tests/</exclude-pattern>
+	</rule>
+
 	<!-- Exclude the theme's own CardanoPress overrides directory. -->
 	<exclude-pattern type="relative">^cardanopress/*</exclude-pattern>
 

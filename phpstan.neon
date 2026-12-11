@@ -1,0 +1,18 @@
+includes:
+  - phpstan-baseline.neon
+
+parameters:
+  level: 5
+  excludePaths:
+    analyseAndScan:
+      - vendor
+      - includes/class-tgm-plugin-activation.php
+  scanFiles:
+    - functions.php
+    - includes/class-tgm-plugin-activation.php
+  scanDirectories:
+    - %currentWorkingDirectory%/.cache/wordpress
+    - %currentWorkingDirectory%/.cache/wordpress-tests-lib
+    - %currentWorkingDirectory%/vendor/chillerlan
+    - %currentWorkingDirectory%/vendor/kermage
+    - %currentWorkingDirectory%/.cache/cardanopress

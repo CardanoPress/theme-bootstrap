@@ -16,11 +16,16 @@
     }
   ],
   "config": {
+    "platform": {
+      "php": "7.4"
+    },
     "optimize-autoloader": true,
     "preferred-install": "dist",
     "sort-packages": true,
     "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true
+      "composer/installers": true,
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "phpstan/extension-installer": true
     }
   },
   "minimum-stability": "dev",
@@ -32,15 +37,41 @@
     "kermage/external-update-manager": "^3.1"
   },
   "require-dev": {
-    "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
-    "phpcompatibility/phpcompatibility-wp": "^2.1",
-    "squizlabs/php_codesniffer": "^3.5",
-    "themeplate/cli": "^1.6",
-    "wp-coding-standards/wpcs": "^3.3"
+    "themeplate/tester": "^2.7",
+    "wpackagist-plugin/cardanopress": ">=1.36.5"
   },
   "scripts": {
     "index.php": "themeplate index.php",
-    "lint": "phpcs --colors -p -s -v",
-    "fix": "phpcbf -p -v"
+    "setup": "themeplate setup --wp-version=7.2.0",
+    "analyse": "themeplate analyse",
+    "lint": "themeplate lint",
+    "fix": "themeplate fix",
+    "test": "themeplate test",
+    "test:unit": "themeplate test --type unit",
+    "test:integration": "themeplate test --type integration"
+  },
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://wpackagist.org",
+      "only": [
+        "wpackagist-plugin/cardanopress"
+      ]
+    }
+  ],
+  "extra": {
+    "installer-paths": {
+      ".cache/cardanopress/": [
+        "wpackagist-plugin/cardanopress"
+      ],
+      "vendor/kermage/external-update-manager/": [
+        "kermage/external-update-manager"
+      ]
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
   }
 }
