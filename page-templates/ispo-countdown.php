@@ -57,6 +57,14 @@ if ( ! empty( $conclude ) ) {
 	$schedule[] = 'Ends: ' . Actions::toUTC( $end_epoch ) . ' UTC';
 }
 
+$delegate_before = '';
+
+if ( is_numeric( $commence ) && is_numeric( $conclude ) && (int) $commence <= (int) $conclude ) {
+	// Stake delegated in an epoch is active two epochs later, so the last delegation that still earns
+	// must be on chain before the epoch ahead of the conclude epoch starts.
+	$delegate_before = Actions::toUTC( (string) ( (int) $conclude - 1 ) );
+}
+
 get_header();
 
 ?>
@@ -95,6 +103,9 @@ get_header();
 				<h1><?php echo esc_html( $pool_name ); ?> Initial Stake Pool Offering (ISPO)</h1>
 				<?php if ( $schedule ) : ?>
 					<p><?php echo esc_html( implode( ' | ', $schedule ) ); ?></p>
+				<?php endif; ?>
+				<?php if ( '' !== $delegate_before ) : ?>
+					<p><?php echo esc_html( 'Delegate before: ' . $delegate_before . ' UTC' ); ?></p>
 				<?php endif; ?>
 
 				<?php if ( ! empty( $conclude ) ) : ?>
