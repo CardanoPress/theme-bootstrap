@@ -10,7 +10,7 @@
 function cardanopress_bootstrap_php_upgrade_notice() {
 	$screen = get_current_screen();
 
-	if ( ! current_user_can( 'update_themes' ) || ! $screen || ! in_array( $screen->id, array( 'themes', 'update-core' ), true ) ) {
+	if ( ! current_user_can( 'update_themes' ) || ! $screen || ! in_array( $screen->id, array( 'themes', 'update-core', 'themes-network', 'update-core-network' ), true ) ) {
 		return;
 	}
 
@@ -27,3 +27,4 @@ function cardanopress_bootstrap_php_upgrade_notice() {
 	);
 }
 add_action( 'admin_notices', 'cardanopress_bootstrap_php_upgrade_notice' );
+add_action( 'network_admin_notices', 'cardanopress_bootstrap_php_upgrade_notice' );
