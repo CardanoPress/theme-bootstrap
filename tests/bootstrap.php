@@ -1,6 +1,7 @@
 <?php
 /**
- * PHPUnit bootstrap: activates this theme, then hands over to the tester's bootstrap.
+ * PHPUnit bootstrap: loads CardanoPress core and ISPO, activates this theme, then hands
+ * over to the tester's bootstrap.
  *
  * @package CardanoPress Bootstrap
  */
@@ -13,6 +14,53 @@ if ( '' === $_tests_dir || false === $_tests_dir ) {
 
 if ( file_exists( $_tests_dir . '/includes/functions.php' ) ) {
 	require_once $_tests_dir . '/includes/functions.php';
+
+	// One ISPO pool row per rewards-dates state. ISPO caches its settings on init,
+	// before any test runs, so the rows are fixed here and each test picks one through
+	// the page's showcase pool.
+	tests_add_filter(
+		'pre_option_cp-ispo',
+		function () {
+			$row = array(
+				'network'    => 'mainnet',
+				'ration'     => '1',
+				'minimum'    => '1',
+				'maximum'    => '2',
+				'multiplier' => '1',
+			);
+
+			return array(
+				'settings' => array(
+					array( 'pool_id' => 'pool1nodates' ) + $row,
+					array(
+						'pool_id'  => 'pool1commence',
+						'commence' => '450',
+					) + $row,
+					array(
+						'pool_id'  => 'pool1conclude',
+						'conclude' => '460',
+					) + $row,
+					array(
+						'pool_id'  => 'pool1both',
+						'commence' => '700',
+						'conclude' => '710',
+					) + $row,
+				),
+			);
+		}
+	);
+
+	tests_add_filter(
+		'muplugins_loaded',
+		function () {
+			// Core 1.36.5 reads the current user while loading, so define the cookie
+			// constants that WordPress only sets after this hook.
+			wp_cookie_constants();
+
+			require dirname( __DIR__ ) . '/.cache/cardanopress/cardanopress.php';
+			require dirname( __DIR__ ) . '/.cache/cardanopress-ispo/cardanopress-ispo.php';
+		}
+	);
 
 	tests_add_filter(
 		'setup_theme',

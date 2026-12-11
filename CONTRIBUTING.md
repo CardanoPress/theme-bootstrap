@@ -4,7 +4,7 @@
 
 Lint, static analysis and tests must give the same result on every machine, so the development tools, the CardanoPress core copy and the WordPress copy they run against are pinned:
 
-- `composer.lock` locks the development tools (PHPUnit, PHPStan, PHP_CodeSniffer, the WordPress stubs and their extensions) and the CardanoPress core and ISPO releases that Composer installs into `.cache/cardanopress/` and `.cache/cardanopress-ispo/` for PHPStan to scan. It also locks the packages the theme ships in `vendor/`.
+- `composer.lock` locks the development tools (PHPUnit, PHPStan, PHP_CodeSniffer, the WordPress stubs and their extensions) and the CardanoPress core and ISPO releases that Composer installs into `.cache/cardanopress/` and `.cache/cardanopress-ispo/` for PHPStan to scan and the tests to load. It also locks the packages the theme ships in `vendor/`.
 - `composer run setup` installs a fixed WordPress release and its test library into `.cache/`, which `phpstan.neon` scans and the tests load. The release matches the minor version of the locked `php-stubs/wordpress-stubs`.
 
 The repository commits a production-only `vendor/`, because the theme ships with it. The development tools are development dependencies, so installing them changes tracked files under `vendor/`. Never commit those changes. Put the committed `vendor/` back once you are done:
@@ -43,6 +43,8 @@ composer run test
 PHPStan reads `phpstan.neon`, which has no baseline: fix a finding in the code. When a finding comes from something PHPStan cannot see, handle it there instead, with a comment that gives the reason. `tests/phpstan-constants.php` defines the theme constants PHPStan cannot read from `functions.php`, `php-stubs/wp-cli-stubs` declares the WP-CLI classes, and `tests/phpstan-navwalker.php` declares the ThemePlate plugin's walker, which `includes/class-clean-navbar.php` extends when that plugin is active. PHPStan skips `includes/class-actions.php`, the theme's stand-in for the ISPO plugin's `Actions` class, and checks the templates against the ISPO copy instead.
 
 `tests/Integration/NavbarTest.php` renders the theme's menus and compares them with the markup in `tests/fixtures/navbar/`. Update a fixture only for a markup change you mean to ship.
+
+`tests/bootstrap.php` loads those CardanoPress core and ISPO copies for every test, with one ISPO pool row per rewards-dates state: no dates, a start only, an end only, and both. `tests/Integration/IspoCountdownTest.php` renders the ISPO Countdown page template for each row.
 
 The tests drop and recreate the WordPress tables in the configured database on every run, so give them a database of their own. `tests/bootstrap.php` registers the folder that holds the checkout as a theme folder and activates the theme by the checkout's folder name. WordPress skips theme folders whose names start with a dot, so run the tests from a checkout whose folder name does not.
 

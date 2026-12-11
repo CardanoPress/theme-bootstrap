@@ -45,6 +45,15 @@ $commence  = cpISPO()->option( 'rewards_commence' );
 $conclude  = cpISPO()->option( 'rewards_conclude' );
 $pool      = cpISPO()->delegationPool();
 $pool_name = (string) ( $pool['name'] ?? '' );
+$schedule  = array();
+
+if ( ! empty( $commence ) ) {
+	$schedule[] = 'Starts: ' . Actions::toUTC( $commence ) . ' UTC';
+}
+
+if ( ! empty( $conclude ) ) {
+	$schedule[] = 'Ends: ' . Actions::toUTC( $conclude ) . ' UTC';
+}
 
 get_header();
 
@@ -53,6 +62,7 @@ get_header();
 <div class="container">
 	<main class="<?php echo esc_attr( cardanopress_bootstrap_class( 'content-full' ) ); ?>">
 
+		<?php if ( ! empty( $conclude ) ) : ?>
 		<script>
 			var countDownDate = new Date( 1000 * <?php echo (int) Actions::toUnixTimestamp( $conclude ); ?> ).getTime();
 
@@ -73,6 +83,7 @@ get_header();
 				}
 			}, 1000);
 		</script>
+		<?php endif; ?>
 
 
 		<?php while ( have_posts() ) : ?>
@@ -80,9 +91,13 @@ get_header();
 
 			<div class="text-center">
 				<h1><?php echo esc_html( $pool_name ); ?> Initial Stake Pool Offering (ISPO)</h1>
-				<p>Starts: <?php echo esc_html( Actions::toUTC( $commence ) ); ?> UTC | Ends: <?php echo esc_html( Actions::toUTC( $conclude ) ); ?> UTC</p>
+				<?php if ( $schedule ) : ?>
+					<p><?php echo esc_html( implode( ' | ', $schedule ) ); ?></p>
+				<?php endif; ?>
 
-				<div id="ispo-countdown" class="fw-bold fs-1"></div>
+				<?php if ( ! empty( $conclude ) ) : ?>
+					<div id="ispo-countdown" class="fw-bold fs-1"></div>
+				<?php endif; ?>
 			</div>
 
 			<?php the_content(); ?>
