@@ -45,6 +45,11 @@ if ( file_exists( $_tests_dir . '/includes/functions.php' ) ) {
 						'commence' => '700',
 						'conclude' => '710',
 					) + $row,
+					array(
+						'pool_id'  => 'pool1equal',
+						'commence' => '700',
+						'conclude' => '700',
+					) + $row,
 				),
 			);
 		}

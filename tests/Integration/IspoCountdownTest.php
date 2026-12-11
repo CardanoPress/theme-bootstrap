@@ -69,8 +69,8 @@ class IspoCountdownTest extends WP_UnitTestCase {
 	public function test_conclude_only_prints_the_end_and_counts_down_to_it(): void {
 		$this->assertSame(
 			array(
-				'schedule'  => '<p>Ends: January 10, 2024 9:44 pm UTC</p>',
-				'timestamp' => '1704923091',
+				'schedule'  => '<p>Ends: January 15, 2024 9:44 pm UTC</p>',
+				'timestamp' => '1705355091',
 				'countdown' => true,
 				'year_2017' => 0,
 			),
@@ -81,12 +81,24 @@ class IspoCountdownTest extends WP_UnitTestCase {
 	public function test_both_dates_print_the_schedule_and_countdown(): void {
 		$this->assertSame(
 			array(
-				'schedule'  => '<p>Starts: April 24, 2027 9:44 pm UTC | Ends: June 13, 2027 9:44 pm UTC</p>',
-				'timestamp' => '1812923091',
+				'schedule'  => '<p>Starts: April 24, 2027 9:44 pm UTC | Ends: June 18, 2027 9:44 pm UTC</p>',
+				'timestamp' => '1813355091',
 				'countdown' => true,
 				'year_2017' => 0,
 			),
 			$this->render( 'pool1both' )
+		);
+	}
+
+	public function test_equal_dates_span_the_one_epoch(): void {
+		$this->assertSame(
+			array(
+				'schedule'  => '<p>Starts: April 24, 2027 9:44 pm UTC | Ends: April 29, 2027 9:44 pm UTC</p>',
+				'timestamp' => '1809035091',
+				'countdown' => true,
+				'year_2017' => 0,
+			),
+			$this->render( 'pool1equal' )
 		);
 	}
 }
