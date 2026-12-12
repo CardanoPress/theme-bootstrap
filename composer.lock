@@ -4382,15 +4382,15 @@
         },
         {
             "name": "wpackagist-plugin/cardanopress-ispo",
-            "version": "1.11.4",
+            "version": "1.11.5",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/cardanopress-ispo/",
-                "reference": "tags/1.11.4"
+                "reference": "tags/1.11.5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/cardanopress-ispo.1.11.4.zip"
+                "url": "https://downloads.wordpress.org/plugin/cardanopress-ispo.1.11.5.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
