@@ -91,6 +91,7 @@ if ( file_exists( $_tests_dir . '/includes/functions.php' ) ) {
 // and leaves only "ended unexpectedly", so traces drop their arguments there.
 if ( isset( $GLOBALS['__PHPUNIT_BOOTSTRAP'] ) ) {
 	array_push( $GLOBALS['argv'], '--testsuite', 'integration' );
+	// phpcs:ignore WordPress.PHP.IniSet.Risky -- Test-only: keeps the serialized child result free of closures.
 	ini_set( 'zend.exception_ignore_args', '1' );
 }
 

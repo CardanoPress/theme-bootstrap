@@ -20,11 +20,13 @@ class CoreTemplatesWithoutCoreTest extends WP_UnitTestCase {
 	private const WITHOUT_CORE = 'CARDANOPRESS_BOOTSTRAP_TESTS_WITHOUT_CORE';
 
 	public static function set_up_before_class(): void {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- Tells the test bootstrap to skip core in this process.
 		putenv( self::WITHOUT_CORE . '=1' );
 		parent::set_up_before_class();
 	}
 
 	public static function tear_down_after_class(): void {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- Clears the flag set above.
 		putenv( self::WITHOUT_CORE );
 		parent::tear_down_after_class();
 	}
