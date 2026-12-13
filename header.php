@@ -35,8 +35,10 @@
 				?>
 
 				<div class="d-xl-none">
-					<?php echo do_shortcode( '[cardanopress_template name="part/modal-trigger" if="!isConnected"]' ); ?>
-					<?php echo do_shortcode( '[cardanopress_template name="menu-dropdown" if="isConnected"]' ); ?>
+					<?php if ( shortcode_exists( 'cardanopress_template' ) ) : ?>
+						<?php echo do_shortcode( '[cardanopress_template name="part/modal-trigger" if="!isConnected"]' ); ?>
+						<?php echo do_shortcode( '[cardanopress_template name="menu-dropdown" if="isConnected"]' ); ?>
+					<?php endif; ?>
 				</div>
 
 				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +49,10 @@
 					<?php cardanopress_bootstrap_primary_menu( 'navbar-nav' ); ?>
 
 					<div class="d-none d-xl-block ms-xl-5">
-						<?php echo do_shortcode( '[cardanopress_template name="part/modal-trigger" if="!isConnected"]' ); ?>
-						<?php echo do_shortcode( '[cardanopress_template name="menu-dropdown" if="isConnected"]' ); ?>
+						<?php if ( shortcode_exists( 'cardanopress_template' ) ) : ?>
+							<?php echo do_shortcode( '[cardanopress_template name="part/modal-trigger" if="!isConnected"]' ); ?>
+							<?php echo do_shortcode( '[cardanopress_template name="menu-dropdown" if="isConnected"]' ); ?>
+						<?php endif; ?>
 					</div>
 				</div>
 			</nav>

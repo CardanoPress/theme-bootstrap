@@ -135,3 +135,21 @@ if ( ! function_exists( 'cardanopress_bootstrap_embed_defaults' ) ) {
 	}
 	add_filter( 'embed_defaults', 'cardanopress_bootstrap_embed_defaults' );
 }
+
+// Pages on a CardanoPress page template use the theme's default page template while the core plugin is not running.
+if ( ! function_exists( 'cardanopress_bootstrap_core_template' ) ) {
+	function cardanopress_bootstrap_core_template( $template ) {
+		if ( function_exists( 'cardanoPress' ) ) {
+			return $template;
+		}
+
+		foreach ( array( get_stylesheet_directory(), get_template_directory() ) as $directory ) {
+			if ( 0 === strpos( $template, trailingslashit( $directory ) . 'cardanopress/' ) ) {
+				return locate_template( array( 'page.php', 'index.php' ) );
+			}
+		}
+
+		return $template;
+	}
+	add_filter( 'template_include', 'cardanopress_bootstrap_core_template', 99 );
+}

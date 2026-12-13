@@ -44,7 +44,9 @@ PHPStan reads `phpstan.neon`, which has no baseline: fix a finding in the code. 
 
 `tests/Integration/NavbarTest.php` renders the theme's menus and compares them with the markup in `tests/fixtures/navbar/`. Update a fixture only for a markup change you mean to ship.
 
-`tests/bootstrap.php` loads those CardanoPress core and ISPO copies for every test, with one ISPO pool row per rewards-dates state: no dates, a start only, an end only, both, both on the same epoch, and a start after the end. `tests/Integration/IspoCountdownTest.php` renders the ISPO Countdown page template for each row.
+`tests/bootstrap.php` loads those CardanoPress core and ISPO copies, with one ISPO pool row per rewards-dates state: no dates, a start only, an end only, both, both on the same epoch, and a start after the end. `tests/Integration/IspoCountdownTest.php` renders the ISPO Countdown page template for each row.
+
+`tests/Integration/CoreTemplatesWithoutCoreTest.php` checks the theme on a site where the core plugin is not running. Its tests run in their own processes, and it sets `CARDANOPRESS_BOOTSTRAP_TESTS_WITHOUT_CORE=1` for them, so `tests/bootstrap.php` loads only the ISPO copy there.
 
 The tests drop and recreate the WordPress tables in the configured database on every run, so give them a database of their own. `tests/bootstrap.php` registers the folder that holds the checkout as a theme folder and activates the theme by the checkout's folder name. WordPress skips theme folders whose names start with a dot, so run the tests from a checkout whose folder name does not.
 
