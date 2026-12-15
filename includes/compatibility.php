@@ -33,8 +33,9 @@ function cardanopress_bootstrap_upgrade_message() {
 	);
 }
 
+// A warning, not an error: an error would stop every WP-CLI command, including the one that reinstalls a release this site can run.
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
-	WP_CLI::error( cardanopress_bootstrap_upgrade_message() );
+	WP_CLI::warning( wp_strip_all_tags( cardanopress_bootstrap_upgrade_message() ) );
 }
 
 function cardanopress_bootstrap_notice() {
@@ -47,6 +48,22 @@ function cardanopress_bootstrap_switch_theme() {
 	add_action( 'admin_notices', 'cardanopress_bootstrap_notice' );
 }
 add_action( 'after_switch_theme', 'cardanopress_bootstrap_switch_theme' );
+
+// The theme can already be active here, after an update or a PHP downgrade: tell the admins on every screen.
+function cardanopress_bootstrap_active_notice() {
+	// Skipped on the request that switched away from the theme, which shows its own notice.
+	if ( current_user_can( 'switch_themes' ) && CARDANOPRESS_BOOTSTRAP_THEME_BASE === get_template() ) {
+		cardanopress_bootstrap_notice();
+	}
+}
+add_action( 'admin_notices', 'cardanopress_bootstrap_active_notice' );
+add_action( 'network_admin_notices', 'cardanopress_bootstrap_active_notice' );
+
+// The theme's templates need the functions this check skipped, so every page uses a plain template instead.
+function cardanopress_bootstrap_compatibility_template() {
+	return CARDANOPRESS_BOOTSTRAP_THEME_PATH . 'includes/compatibility-template.php';
+}
+add_filter( 'template_include', 'cardanopress_bootstrap_compatibility_template', PHP_INT_MAX );
 
 function cardanopress_bootstrap_customize() {
 	wp_die( cardanopress_bootstrap_upgrade_message(), '', array( 'back_link' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Theme-built message whose markup must render.

@@ -48,6 +48,8 @@ PHPStan reads `phpstan.neon`, which has no baseline: fix a finding in the code. 
 
 `tests/Integration/CoreTemplatesWithoutCoreTest.php` checks the theme on a site where the core plugin is not running. Its tests run in their own processes, and it sets `CARDANOPRESS_BOOTSTRAP_TESTS_WITHOUT_CORE=1` for them, so `tests/bootstrap.php` loads only the ISPO copy there.
 
+The theme needs PHP 8.2, yet it can stay active on a site below that, after an update that skipped WordPress's PHP check or a PHP downgrade. There `functions.php` loads only `includes/compatibility.php` and stops, so nothing from `vendor/` loads. `tests/Integration/CompatibilityTest.php` loads that file over the whole theme, each test in its own process, and checks its admin notice, its plain page template and its switch to the default theme on activation. `tests/smoke74.php` checks the stop itself on PHP 7.4, without WordPress or PHPUnit: that `functions.php` returns after loading only `includes/compatibility.php`, the hooks it adds, its WP-CLI warning, and that `includes/compatibility-template.php` parses. Run it on PHP 7.4 with `php tests/smoke74.php`; on PHP 8.2 or higher it skips. PHPStan skips the script, which stubs the WordPress functions it needs.
+
 The tests drop and recreate the WordPress tables in the configured database on every run, so give them a database of their own. `tests/bootstrap.php` registers the folder that holds the checkout as a theme folder and activates the theme by the checkout's folder name. WordPress skips theme folders whose names start with a dot, so run the tests from a checkout whose folder name does not.
 
 `.aagh/pre-commit` runs PHP_CodeSniffer on the staged PHP files outside `vendor/` and names the files `composer run fix` should be run on.
@@ -67,10 +69,12 @@ Run it after adding a folder, and after any update that changes a package in `ve
 
 ### Continuous integration
 
-The `Checks` workflow (`.github/workflows/checks.yml`) runs on every pull request to `main`, on every push to `main`, and on demand. It has one job per PHP version, each with a MariaDB service container. Each job runs `composer install` from the lock and `composer run setup` against that database, then:
+The `Checks` workflow (`.github/workflows/checks.yml`) runs on every pull request to `main`, on every push to `main`, and on demand. It has one job per PHP version, each with a MariaDB service container. Each job from PHP 8.2 up runs `composer install` from the lock and `composer run setup` against that database, then:
 
-- `composer run lint` and `composer run analyse` on PHP 7.4 and 8.6 only. Their results come from configuration, not from the PHP that runs them: PHPStan analyses for the `config.platform.php` version in `composer.json`, and PHPCompatibility checks the `testVersion` in `phpcs.xml`. The newest PHP is there to catch the tools themselves breaking on a new release.
-- `composer run test` on PHP 7.4, 8.2, 8.3, 8.4, 8.5 and 8.6, every released minor version that `composer.json` allows.
+- `composer run lint` and `composer run analyse` on PHP 8.2 and 8.6 only. Their results come from configuration, not from the PHP that runs them: PHPStan analyses for the `config.platform.php` version in `composer.json`, and PHPCompatibility checks the `testVersion` in `phpcs.xml`. The newest PHP is there to catch the tools themselves breaking on a new release.
+- `composer run test` on PHP 8.2, 8.3, 8.4, 8.5 and 8.6, every released minor version that `composer.json` allows.
+
+The `PHP 7.4` job installs the tools on PHP 8.2, switches to PHP 7.4, checks that it runs on 7.4, and runs only `php tests/smoke74.php`.
 
 The install adds the development tools over `vendor/` on the runner only; the workflow never commits or pushes anything.
 

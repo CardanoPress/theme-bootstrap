@@ -16,6 +16,7 @@ class ThemeTest extends WP_UnitTestCase {
 		$this->assertSame( get_stylesheet_directory() . '/', CARDANOPRESS_BOOTSTRAP_THEME_PATH );
 		$this->assertTrue( function_exists( 'cardanopress_bootstrap_class' ) );
 		$this->assertTrue( class_exists( 'EUM_Handler' ) );
+		$this->assertFalse( function_exists( 'cardanopress_bootstrap_compatibility_template' ) );
 	}
 
 	public function test_setup_registers_features_and_menus(): void {
