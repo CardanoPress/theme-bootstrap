@@ -90,15 +90,30 @@ class CompatibilityTest extends WP_UnitTestCase {
 	}
 
 	public function test_activation_switches_to_the_default_theme_when_it_is_installed(): void {
-		register_theme_directory( DIR_TESTDATA . '/themedir1' );
-		wp_clean_themes_cache();
-
+		// The test library installs its default theme from its own theme folder.
 		$this->assertTrue( wp_get_theme( WP_DEFAULT_THEME )->exists() );
 
 		cardanopress_bootstrap_switch_theme();
 
 		$this->assertSame( WP_DEFAULT_THEME, get_stylesheet() );
 		$this->assertNotFalse( has_action( 'admin_notices', 'cardanopress_bootstrap_notice' ) );
+	}
+
+	public function test_activation_keeps_the_theme_without_the_default_theme(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		// Drops the test library's theme folder, which holds its default theme; the test runs in its own process.
+		$directories                     = array_diff( $GLOBALS['wp_theme_directories'], array( DIR_TESTDATA . '/themedir1' ) );
+		$GLOBALS['wp_theme_directories'] = array_values( $directories ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- See above.
+		wp_clean_themes_cache();
+
+		$this->assertFalse( wp_get_theme( WP_DEFAULT_THEME )->exists() );
+
+		cardanopress_bootstrap_switch_theme();
+
+		$this->assertSame( CARDANOPRESS_BOOTSTRAP_THEME_BASE, get_stylesheet() );
+		$this->assertFalse( has_action( 'admin_notices', 'cardanopress_bootstrap_notice' ) );
+		$this->assertSame( 1, substr_count( get_echo( 'do_action', array( 'admin_notices' ) ), self::NOTICE ) );
 	}
 
 	private function render( string $template ): string {

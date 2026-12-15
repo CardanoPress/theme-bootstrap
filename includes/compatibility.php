@@ -47,7 +47,12 @@ function cardanopress_bootstrap_notice() {
 	printf( '<div class="error">%s</div>', cardanopress_bootstrap_upgrade_message() ); // phpcs:ignore WordPress.Security.EscapeOutput
 }
 
+// Without the default theme the site would have no working theme, so it keeps this one with the plain template and the lasting notice.
 function cardanopress_bootstrap_switch_theme() {
+	if ( ! wp_get_theme( WP_DEFAULT_THEME )->exists() ) {
+		return;
+	}
+
 	switch_theme( WP_DEFAULT_THEME );
 	unset( $_GET['activated'] );
 	add_action( 'admin_notices', 'cardanopress_bootstrap_notice' );
