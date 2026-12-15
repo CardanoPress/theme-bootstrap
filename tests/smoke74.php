@@ -5,7 +5,8 @@
  * php tests/smoke74.php
  *
  * Plain PHP, without WordPress or PHPUnit, run as WP-CLI would load the theme: the few WordPress
- * and WP-CLI functions the theme calls before it stops are stubbed below. It prints one line per
+ * and WP-CLI functions the theme calls before it stops, and those its CardanoPress template
+ * overrides call on this PHP, are stubbed below. It prints one line per
  * check (PASS, FAIL or SKIP) and exits non-zero when any check fails, when PHP reports an error,
  * or when the script dies before its last check.
  *
@@ -23,6 +24,7 @@ $smoke_hooks    = array();
 $smoke_cli      = array();
 $smoke_user_can = true;
 $smoke_texts    = 0;
+$smoke_support  = array();
 
 // Fatal and parse errors never reach a catch block in this script; report them on the way out.
 register_shutdown_function(
@@ -126,6 +128,14 @@ function current_user_can( $capability ) {
 	return 'switch_themes' === $capability && $GLOBALS['smoke_user_can'];
 }
 
+function add_theme_support( $feature, ...$args ) {
+	$GLOBALS['smoke_support'][ $feature ] = $args;
+}
+
+function includes_url( $path ) {
+	return 'http://example.org/wp-includes/' . ltrim( $path, '/' );
+}
+
 function wp_strip_all_tags( $text ) {
 	return trim( strip_tags( $text ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- This is the stub of wp_strip_all_tags().
 }
@@ -166,6 +176,7 @@ if ( version_compare( PHP_VERSION, '8.2', '>=' ) ) {
 				'template_include'      => array( 'cardanopress_bootstrap_compatibility_template' ),
 				'load-customize.php'    => array( 'cardanopress_bootstrap_customize' ),
 				'template_redirect'     => array( 'cardanopress_bootstrap_preview' ),
+				'after_setup_theme'     => array( 'cardanopress_bootstrap_compatibility_support' ),
 			);
 
 			ksort( $expected );
@@ -238,6 +249,61 @@ if ( version_compare( PHP_VERSION, '8.2', '>=' ) ) {
 			token_get_all( (string) file_get_contents( $template ), TOKEN_PARSE ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file.
 
 			return 'every page gets includes/compatibility-template.php, which parses on PHP ' . PHP_VERSION;
+		}
+	);
+
+	$smoke_check(
+		'html5',
+		static function () {
+			foreach ( $GLOBALS['smoke_hooks']['after_setup_theme'] as $callback ) {
+				$callback();
+			}
+
+			// CardanoPress stops loading its scripts when the theme does not declare HTML5 script support.
+			if ( ! isset( $GLOBALS['smoke_support']['html5'][0] ) || ! in_array( 'script', $GLOBALS['smoke_support']['html5'][0], true ) ) {
+				throw new RuntimeException( 'declared ' . smoke_json( $GLOBALS['smoke_support'] ) );
+			}
+
+			return 'declares HTML5 support for ' . implode( ', ', $GLOBALS['smoke_support']['html5'][0] );
+		}
+	);
+
+	$smoke_check(
+		'overrides',
+		static function () use ( $smoke_root, $smoke_relative ) {
+			$directory = $smoke_root . '/cardanopress';
+			$files     = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $directory, FilesystemIterator::SKIP_DOTS ) );
+			$unguarded = array();
+			$checked   = 0;
+
+			// CardanoPress loads these from the theme on this PHP too, so each theme function they call must be guarded.
+			foreach ( $files as $file ) {
+				$code = (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local file.
+
+				preg_match_all( '/\b(cardanopress_bootstrap_\w+)\s*\(/', $code, $calls );
+
+				foreach ( array_unique( $calls[1] ) as $function ) {
+					++$checked;
+
+					if ( ! function_exists( $function ) && false === strpos( $code, "function_exists( '" . $function . "' )" ) ) {
+						$unguarded[] = $smoke_relative( array( (string) $file ) )[0] . ': ' . $function . '()';
+					}
+				}
+			}
+
+			if ( array() !== $unguarded ) {
+				throw new RuntimeException( 'unguarded calls: ' . implode( ', ', $unguarded ) );
+			}
+
+			ob_start();
+			include $directory . '/part/payment-address.php';
+			$part = (string) ob_get_clean();
+
+			if ( false === strpos( $part, '<img src="http://example.org/wp-includes/images/media/default.png"' ) ) {
+				throw new RuntimeException( 'part/payment-address.php rendered ' . $part );
+			}
+
+			return $checked . ' direct theme function call(s) under cardanopress/ guarded; part/payment-address.php shows the default image';
 		}
 	);
 }

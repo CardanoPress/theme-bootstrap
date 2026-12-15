@@ -89,6 +89,16 @@ class CompatibilityTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '</html>', $page );
 	}
 
+	public function test_html5_script_support_stays_declared_for_cardanopress(): void {
+		// Below PHP 8.2 the theme's own setup never runs.
+		remove_action( 'after_setup_theme', 'cardanopress_bootstrap_setup' );
+		remove_theme_support( 'html5' );
+
+		do_action( 'after_setup_theme' );
+
+		$this->assertTrue( current_theme_supports( 'html5', 'script' ) );
+	}
+
 	public function test_activation_switches_to_the_default_theme_when_it_is_installed(): void {
 		// The test library installs its default theme from its own theme folder.
 		$this->assertTrue( wp_get_theme( WP_DEFAULT_THEME )->exists() );

@@ -75,6 +75,13 @@ function cardanopress_bootstrap_compatibility_template() {
 }
 add_filter( 'template_include', 'cardanopress_bootstrap_compatibility_template', PHP_INT_MAX );
 
+// The HTML5 support the theme declares when it loads in full. CardanoPress reads its script support in a compatibility
+// check; without it CardanoPress records an issue and stops loading its scripts until that check runs again.
+function cardanopress_bootstrap_compatibility_support() {
+	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+}
+add_action( 'after_setup_theme', 'cardanopress_bootstrap_compatibility_support' );
+
 function cardanopress_bootstrap_customize() {
 	wp_die( cardanopress_bootstrap_upgrade_message(), '', array( 'back_link' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Theme-built message whose markup must render.
 }
