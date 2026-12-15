@@ -6,6 +6,8 @@ parameters:
       - includes/class-tgm-plugin-activation.php
       # A stand-in for the ISPO plugin's class; analyse against the plugin itself.
       - includes/class-actions.php
+      # A plain PHP 7.4 script that stubs the WordPress functions it needs.
+      - tests/smoke74.php
   bootstrapFiles:
     - tests/phpstan-constants.php
   scanFiles:

@@ -17,7 +17,7 @@
   ],
   "config": {
     "platform": {
-      "php": "7.4"
+      "php": "8.2"
     },
     "optimize-autoloader": true,
     "preferred-install": "dist",
@@ -31,13 +31,14 @@
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {
-    "php": "^7.4|^8.2",
+    "php": "^8.2",
     "ext-gd": "*",
-    "chillerlan/php-qrcode": "^5.0",
+    "chillerlan/php-qrcode": "^6.0",
     "kermage/external-update-manager": "^3.1"
   },
   "require-dev": {
     "php-stubs/wp-cli-stubs": "^3.0",
+    "phpunit/phpunit": "^9.6",
     "themeplate/tester": "^2.7",
     "wpackagist-plugin/cardanopress": ">=1.36.5",
     "wpackagist-plugin/cardanopress-ispo": ">=1.11.4"

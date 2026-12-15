@@ -14,7 +14,7 @@
 
 <div class="row align-items-center">
     <div class="col-sm-auto d-flex align-items-center justify-content-center">
-        <img src="<?php echo cardanopress_bootstrap_payment_address(); ?>" alt="QR Code" width="225" height="225" />
+        <img src="<?php echo function_exists( 'cardanopress_bootstrap_payment_address' ) ? cardanopress_bootstrap_payment_address() : includes_url( '/images/media/default.png' ); // Undefined while the theme runs below its PHP requirement. ?>" alt="QR Code" width="225" height="225" />
     </div>
 
     <div class="col-sm">

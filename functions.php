@@ -28,7 +28,7 @@ define( 'CARDANOPRESS_BOOTSTRAP_THEME_PATH',  get_theme_root( CARDANOPRESS_BOOTS
 define( 'CARDANOPRESS_BOOTSTRAP_THEME_DEBUG', false );
 
 define( 'CARDANOPRESS_BOOTSTRAP_THEME_REQUIRES', array(
-	'PHP' => '7.4',
+	'PHP' => '8.2',
 	'WP'  => '5.9',
 ) );
 // phpcs:enable
@@ -61,18 +61,8 @@ require_once 'setup/actions-filters.php';
  * ==================================================
  */
 
-// Releases that need PHP 8.2 are offered only through their own feed, so sites on older PHP stay on this line.
-EUM_Handler::run(
-	__FILE__,
-	sprintf(
-		'https://raw.githubusercontent.com/CardanoPress/theme-bootstrap/main/%s.json',
-		PHP_VERSION_ID >= 80200 ? 'update-data-php82' : 'update-data'
-	)
-);
-
-if ( PHP_VERSION_ID < 80200 ) {
-	require_once 'includes/php-upgrade-notice.php';
-}
+// This line needs PHP 8.2, so it reads only the PHP 8.2 feed; sites on older PHP keep reading update-data.json.
+EUM_Handler::run( __FILE__, 'https://raw.githubusercontent.com/CardanoPress/theme-bootstrap/main/update-data-php82.json' );
 
 add_filter( 'get_the_archive_title', function ( $title ) {
 	if ( is_post_type_archive( 'proposal' ) ) {
