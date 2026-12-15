@@ -34,8 +34,13 @@ function cardanopress_bootstrap_upgrade_message() {
 }
 
 // A warning, not an error: an error would stop every WP-CLI command, including the one that reinstalls a release this site can run.
+function cardanopress_bootstrap_cli_warning() {
+	WP_CLI::warning( wp_strip_all_tags( str_replace( '</p>', '</p> ', cardanopress_bootstrap_upgrade_message() ) ) );
+}
+
+// Sent on init, as translating the message any earlier adds a notice to debug.log on every command.
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
-	WP_CLI::warning( wp_strip_all_tags( cardanopress_bootstrap_upgrade_message() ) );
+	add_action( 'init', 'cardanopress_bootstrap_cli_warning' );
 }
 
 function cardanopress_bootstrap_notice() {

@@ -22,6 +22,7 @@ $smoke_errors   = array();
 $smoke_hooks    = array();
 $smoke_cli      = array();
 $smoke_user_can = true;
+$smoke_texts    = 0;
 
 // Fatal and parse errors never reach a catch block in this script; report them on the way out.
 register_shutdown_function(
@@ -116,6 +117,8 @@ function add_filter( $hook, $callback ) {
 }
 
 function __( $text ) {
+	++$GLOBALS['smoke_texts'];
+
 	return $text;
 }
 
@@ -150,7 +153,13 @@ if ( version_compare( PHP_VERSION, '8.2', '>=' ) ) {
 				throw new RuntimeException( 'the updater or the theme functions exist, though nothing from vendor/ or setup/ may load' );
 			}
 
+			// WordPress logs a notice for a translation before it loads translations, which comes after the theme.
+			if ( 0 !== $GLOBALS['smoke_texts'] || array() !== $GLOBALS['smoke_cli'] ) {
+				throw new RuntimeException( 'it translated or sent WP-CLI a message while loading' );
+			}
+
 			$expected = array(
+				'init'                  => array( 'cardanopress_bootstrap_cli_warning' ),
 				'after_switch_theme'    => array( 'cardanopress_bootstrap_switch_theme' ),
 				'admin_notices'         => array( 'cardanopress_bootstrap_active_notice' ),
 				'network_admin_notices' => array( 'cardanopress_bootstrap_active_notice' ),
@@ -173,9 +182,13 @@ if ( version_compare( PHP_VERSION, '8.2', '>=' ) ) {
 	$smoke_check(
 		'wp-cli',
 		static function () {
-			$expected = 'Warning: CardanoPress Bootstrap requires at least PHP version 8.2 and WordPress version 5.9.';
+			foreach ( $GLOBALS['smoke_hooks']['init'] as $callback ) {
+				$callback();
+			}
 
-			if ( 1 !== count( $GLOBALS['smoke_cli'] ) || 0 !== strpos( $GLOBALS['smoke_cli'][0], $expected ) ) {
+			$expected = 'Warning: CardanoPress Bootstrap requires at least PHP version 8.2 and WordPress version 5.9. Site is running at PHP version ' . PHP_VERSION . ' and WordPress version 7.2. Please upgrade and try again.';
+
+			if ( array( $expected ) !== $GLOBALS['smoke_cli'] ) {
 				throw new RuntimeException( 'WP-CLI got ' . smoke_json( $GLOBALS['smoke_cli'] ) );
 			}
 
