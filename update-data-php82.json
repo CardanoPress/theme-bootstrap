@@ -1,13 +1,13 @@
 {
-  "new_version": "0.24.5",
+  "new_version": "1.0.0",
   "homepage": "https://github.com/CardanoPress/theme-bootstrap",
-  "download_link": "https://github.com/CardanoPress/theme-bootstrap/archive/refs/tags/v0.24.5.zip",
-  "last_updated": "2026-12-14",
+  "download_link": "https://github.com/CardanoPress/theme-bootstrap/archive/refs/tags/v1.0.0.zip",
+  "last_updated": "2026-12-15",
   "author": "Gene Alyson Fortunado Torcende",
   "author_profile": "https://cardanopress.io",
   "requires": "5.9.0",
-  "tested": "7.0.99",
-  "requires_php": "7.4",
+  "tested": "7.2.99",
+  "requires_php": "8.2",
   "sections": {
     "description": "<p>A ThemePlate project for CardanoPress Bootstrap.</p>"
   }
