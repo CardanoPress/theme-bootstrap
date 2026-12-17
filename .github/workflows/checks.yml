@@ -2,9 +2,9 @@ name: Checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 0.24.x]
   push:
-    branches: [main]
+    branches: [main, 0.24.x]
   workflow_dispatch:
 
 permissions:
