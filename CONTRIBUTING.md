@@ -67,7 +67,7 @@ Run it after adding a folder, and after any update that changes a package in `ve
 
 ### Continuous integration
 
-The `Checks` workflow (`.github/workflows/checks.yml`) runs on every pull request to `main`, on every push to `main`, and on demand. It has one job per PHP version, each with a MariaDB service container. Each job runs `composer install` from the lock and `composer run setup` against that database, then:
+The `Checks` workflow (`.github/workflows/checks.yml`) runs on every pull request to `main` or `0.24.x`, on every push to either, and on demand. It has one job per PHP version, each with a MariaDB service container. Each job runs `composer install` from the lock and `composer run setup` against that database, then:
 
 - `composer run lint` and `composer run analyse` on PHP 7.4 and 8.6 only. Their results come from configuration, not from the PHP that runs them: PHPStan analyses for the `config.platform.php` version in `composer.json`, and PHPCompatibility checks the `testVersion` in `phpcs.xml`. The newest PHP is there to catch the tools themselves breaking on a new release.
 - `composer run test` on PHP 7.4, 8.2, 8.3, 8.4, 8.5 and 8.6, every released minor version that `composer.json` allows.
